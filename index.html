@@ -1,0 +1,397 @@
+<html lang="pt-BR">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Bey X Score</title>
+        <link rel="icon" href="img/icon.png">
+
+        <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+        <script src="https://cdn.tailwindcss.com"></script>
+
+        <style>
+            body {
+                margin: 0;
+                background: #000;
+                color: #fff;
+            }
+
+            /* HEADER */
+            .header {
+                height: 100px;
+                background: #2c2c2c;
+                display: flex;
+                align-items: center;
+                padding: 20px;
+            }
+
+            .header img {
+                height: 100%;
+                margin: auto;
+            }
+
+            /* CONFIG */
+            .config {
+                background: #2c2c2c;
+                padding: 20px;
+                display: flex;
+                flex-direction: column;
+                gap: 20px;
+            }
+
+            .config-players {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 20px;
+            }
+
+            .config-box {
+                display: flex;
+                flex-direction: column;
+                gap: 10px;
+                align-items: center;
+            }
+
+            .config input,
+            .config select {
+                background: #fff;
+                color: #000;
+                padding: 8px;
+                width: 100%;
+                max-width: 220px;
+                border-radius: 6px;
+                text-align: center;
+            }
+
+            .config-match {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                gap: 10px;
+            }
+
+            .apply-btn {
+                background: #fff;
+                color: #000;
+                font-weight: bold;
+                padding: 12px 30px;
+                border-radius: 8px;
+            }
+
+            /* CONTENT */
+            .content {
+                position: relative;
+                height: 100vh;
+                overflow: hidden;
+            }
+
+            .players {
+                display: flex;
+                height: 100%;
+            }
+
+            .player {
+                flex: 1;
+                display: flex;
+                flex-direction: column;
+                justify-content: space-between;
+                padding: 20px;
+            }
+
+            .player-name {
+                text-align: center;
+                font-size: 2rem;
+            }
+
+            .score {
+                text-align: center;
+                font-size: clamp(8rem, 25vh, 30rem);
+                font-weight: bold;
+            }
+
+            .buttons {
+                display: grid;
+                grid-template-columns: repeat(4, 1fr);
+                gap: 10px; /* espaço entre os botões */
+            }
+
+            .buttons button {
+                width: 100%;
+                max-width: 100%;
+                aspect-ratio: 1 / 1; /* deixa o botão quadrado, facilita dimensionamento da fonte */
+                padding: 0;
+                border-radius: 12px;
+                font-weight: bold;
+                color: #fff;
+                font-size: 2vw; /* tamanho inicial relativo à tela */
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                text-align: center;
+                line-height: 1;
+                box-sizing: border-box;
+            }
+
+            /* Ajuste da fonte responsiva */
+            @media (min-width: 768px) {
+                .buttons button {
+                    font-size: clamp(1rem, 3vw, 1.5rem);
+                }
+            }
+
+            /* MATCH SCORE (TOPO CENTRAL) */
+            .match-score {
+                position: absolute;
+                top: 20px;
+                left: 50%;
+                transform: translateX(-50%);
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 40px;
+                z-index: 10;
+                pointer-events: none;
+            }
+
+            .match-score div {
+                width: 2ch;
+                text-align: center;
+                font-size: clamp(2.5rem, 12vh, 8rem);
+                font-weight: bold;
+                color: #fff;
+                font-variant-numeric: tabular-nums;
+            }
+
+            /* LET IT RIP */
+            .let-it-rip-btn {
+                position: absolute;
+                top: 50%;
+                left: 50%;
+                transform: translate(-50%, -50%);
+
+                height: min(30vh, 240px);
+                width: min(30vh, 240px);
+
+                font-size: clamp(1.5rem, 6vh, 3rem);
+                z-index: 20;
+
+                transition: box-shadow 0.1s ease, margin-top 0.1s ease;
+            }
+
+            .let-it-rip-btn:active {
+                margin-top: 6px;
+                box-shadow: 0 8px 0 #7f1d1d;
+            }
+
+            .reset{
+                background-color: #2c2c2c;
+            }
+
+        </style>
+    </head>
+
+    <body>
+
+        <!-- HEADER -->
+        <div class="header">
+            <img src="img/logo_white.png">
+        </div>
+
+        <!-- CONFIGURAÇÕES -->
+        <div class="config">
+
+            <div class="config-players">
+                <div class="config-box">
+                    <input id="nameInputP1" placeholder="Nome Player 1" maxlength="25">
+                    <select id="colorP1">
+                        <option value="#3b4ebe" selected>Azul</option>
+                        <option value="#e91c3c">Vermelho</option>
+                        <option value="#2b580c">Verde</option>
+                        <option value="#f6b71d">Amarelo</option>
+                        <option value="#8b25ba">Roxo</option>
+                        <option value="#cb2a99">Rosa</option>
+                        <option value="#f67d1d">Laranja</option>
+                        <option value="#000000">Preto</option>
+                    </select>
+                </div>
+
+                <div class="config-box">
+                    <input id="nameInputP2" placeholder="Nome Player 2" maxlength="25">
+                    <select id="colorP2">
+                        <option value="#3b4ebe">Azul</option>
+                        <option value="#e91c3c" selected>Vermelho</option>
+                        <option value="#2b580c">Verde</option>
+                        <option value="#f6b71d">Amarelo</option>
+                        <option value="#8b25ba">Roxo</option>
+                        <option value="#cb2a99">Rosa</option>
+                        <option value="#f67d1d">Laranja</option>
+                        <option value="#000000">Preto</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="config-match">
+                <label>Pontos para a vitória:</label>
+                <select id="pointsToWin">
+                    <script>
+                        for (let i = 1; i <= 10; i++) {
+                            document.write(`<option ${i === 4 ? 'selected' : ''}>${i}</option>`);
+                        }
+                    </script>
+                </select>
+
+                <button class="apply-btn" onclick="applySettings()">Aplicar configurações</button>
+            </div>
+        </div>
+
+        <!-- CONTENT -->
+        <div class="content">
+
+            <div class="players">
+                <div class="player" id="player1" style="background:#3b4ebe">
+                    <div class="player-name" id="nameP1">Player 1</div>
+                    <div class="score" id="scoreP1">0</div>
+                    <div class="buttons">
+                        <button onclick="addPoints('P1',1)" class="bg-black/40 text-white p-3 rounded-md border border-white/40 hover:bg-black/80 transition">
+                            SPIN<br>+1
+                        </button>
+                        <button onclick="addPoints('P1',2)" class="bg-black/50 text-white p-3 rounded-md border border-white/40 hover:bg-black/70 transition">
+                            OVER<br>+2
+                        </button>
+                        <button onclick="addPoints('P1',2)" class="bg-black/60 text-white p-3 rounded-md border border-white/40 hover:bg-black/60 transition">
+                            BURST<br>+2
+                        </button>
+                        <button onclick="addPoints('P1',3)" class="bg-black/70 text-white p-3 rounded-md border border-white/40 hover:bg-black/50 transition">
+                            XTREME<br>+3
+                        </button>
+
+                    </div>
+                </div>
+
+                <div class="player" id="player2" style="background:#e91c3c">
+                    <div class="player-name" id="nameP2">Player 2</div>
+                    <div class="score" id="scoreP2">0</div>
+                    <div class="buttons">
+                        <button onclick="addPoints('P2',1)" class="bg-black/40 text-white p-3 rounded-md border border-white/40 hover:bg-black/80 transition">
+                            SPIN<br>+1
+                        </button>
+                        <button onclick="addPoints('P2',2)" class="bg-black/50 text-white p-3 rounded-md border border-white/40 hover:bg-black/70 transition">
+                            OVER<br>+2
+                        </button>
+                        <button onclick="addPoints('P2',2)" class="bg-black/60 text-white p-3 rounded-md border border-white/40 hover:bg-black/60 transition">
+                            BURST<br>+2
+                        </button>
+                        <button onclick="addPoints('P2',3)" class="bg-black/70 text-white p-3 rounded-md border border-white/40 hover:bg-black/50 transition">
+                            XTREME<br>+3
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- MATCH SCORE -->
+            <div class="match-score">
+                <div id="matchP1">0</div>
+                <div id="matchP2">0</div>
+            </div>
+
+            <!-- LET IT RIP -->
+            <button onclick="playLetItRip()"
+                class="let-it-rip-btn rounded-full bg-red-600 text-white font-extrabold
+                    shadow-[0_15px_0_#7f1d1d] transition-all">
+                LET IT<br>RIP!
+            </button>
+        </div>
+
+        <!-- RESET -->
+        <div class="reset flex justify-center gap-6 py-6">
+            <button onclick="resetScore()" class="px-6 py-2 bg-white text-black font-bold rounded">
+                Resetar Pontos
+            </button>
+            <button onclick="resetMatch()" class="px-6 py-2 bg-white text-red-600 font-bold rounded">
+                Resetar Placar
+            </button>
+        </div>
+    </body>
+
+    <script>
+        const players = {
+            P1: { score: 0, match: 0, name: 'Player 1' },
+            P2: { score: 0, match: 0, name: 'Player 2' }
+        };
+        let winPoints = 4;
+
+        function addPoints(player, pts) {
+            players[player].score += pts;
+            document.getElementById(`score${player}`).innerText = players[player].score;
+
+            if (players[player].score >= winPoints) {
+                players[player].match++;
+                document.getElementById(`match${player}`).innerText = players[player].match;
+                resetScore();
+
+                Swal.fire({
+                    title: `${players[player].name} venceu!`,
+                    imageUrl: 'img/trophy.gif',
+                    imageWidth: 220,
+                    background: '#000',
+                    color: '#fff',
+                    showConfirmButton: false,
+                    timer: 3000
+                });
+            }
+
+            scrollToContent();
+        }
+
+        function resetScore() {
+            players.P1.score = players.P2.score = 0;
+            scoreP1.innerText = scoreP2.innerText = 0;
+
+            scrollToContent();
+        }
+
+        function resetMatch() {
+            resetScore();
+            players.P1.match = players.P2.match = 0;
+            matchP1.innerText = matchP2.innerText = 0;
+
+            scrollToContent();
+        }
+
+        function playLetItRip() {
+            new Audio('sound/let it rip.mp4').play();
+
+            scrollToContent();
+        }
+
+        function applySettings() {
+            players.P1.name = nameInputP1.value || 'Player 1';
+            players.P2.name = nameInputP2.value || 'Player 2';
+
+            nameP1.innerText = players.P1.name;
+            nameP2.innerText = players.P2.name;
+
+            player1.style.background = colorP1.value;
+            player2.style.background = colorP2.value;
+
+            winPoints = parseInt(pointsToWin.value);
+
+            Swal.fire({
+                html: 'Configurações aplicadas<br>com sucesso!',
+                imageUrl: 'img/config.gif',
+                imageWidth: 120,
+                background: '#000',
+                color: '#fff',
+                showConfirmButton: false,
+                timer: 3000,
+                didClose: () => {
+                    scrollToContent();
+                }
+            });
+        }
+
+        function scrollToContent() {
+            document.querySelector('.content').scrollIntoView({ behavior: 'smooth' });
+        }
+
+
+    </script>
+</html>
